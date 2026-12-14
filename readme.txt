@@ -2,7 +2,7 @@
 Contributors: savvasha
 Tags: table, h2h, head to head, sorting, sort
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
