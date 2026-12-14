@@ -20,6 +20,9 @@
 
 .sah2h-item-bar {
 	clear: both;
+
+	/* Keep the unit: a unitless value is inherited differently by the children. */
+	/* stylelint-disable-next-line declaration-property-unit-allowed-list */
 	line-height: 1.5em;
 	position: relative;
 	margin: 9px 0 0;
@@ -35,13 +38,13 @@
 	min-height: 20px;
 	line-height: 30px;
 	overflow: hidden;
-	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .sah2h-item-bar .sah2h-item-handle:hover {
 	border-color: #999;
-	-webkit-box-shadow: 0 1px 2px rgba(0,0,0,.1);
-	box-shadow: 0 1px 2px rgba(0,0,0,.1);
+	-webkit-box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .sah2h-item-bar .sah2h-item-title {
@@ -60,8 +63,8 @@
 	background: #fff;
 	border: 1px solid #e5e5e5;
 	border-top: none;
-	-webkit-box-shadow: 0 1px 1px rgba(0,0,0,.04);
-	box-shadow: 0 1px 1px rgba(0,0,0,.04);
+	-webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 }
 
 .js .sah2h-item-handle {
@@ -88,8 +91,8 @@
 	top: 13px;
 }
 
-.sah2h-toggle-switch + label:before,
-.sah2h-toggle-switch + label:after {
+.sah2h-toggle-switch + label::before,
+.sah2h-toggle-switch + label::after {
 	display: block;
 	position: absolute;
 	top: 0;
@@ -98,14 +101,14 @@
 	content: "";
 }
 
-.sah2h-toggle-switch + label:before {
+.sah2h-toggle-switch + label::before {
 	right: 1px;
 	background-color: #e4e4e4;
 	border-radius: 16px;
 	transition: background 0.4s;
 }
 
-.sah2h-toggle-switch + label:after {
+.sah2h-toggle-switch + label::after {
 	width: 16px;
 	background-color: #fff;
 	border-radius: 100%;
@@ -114,15 +117,15 @@
 	transition: margin 0.4s;
 }
 
-.sah2h-toggle-switch:checked + label:before {
+.sah2h-toggle-switch:checked + label::before {
 	background-color: #00a0d2;
 }
 
-.sah2h-toggle-switch:checked + label:after {
+.sah2h-toggle-switch:checked + label::after {
 	margin-left: 16px;
 }
 
-.sah2h-toggle-switch:checked + label:hover:before {
+.sah2h-toggle-switch:checked + label:hover::before {
 	background-color: #00b9eb;
 }
 
@@ -138,6 +141,8 @@
 	top: 11px;
 }
 
+/* The class name is part of the existing markup. */
+/* stylelint-disable-next-line selector-class-pattern */
 .h2h_order {
 	position: absolute;
 	right: 54px;

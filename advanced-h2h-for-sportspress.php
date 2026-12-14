@@ -60,7 +60,7 @@ function sah2h_sportspress_plugin_override() {
 	if ( class_exists( 'SP_League_Table' ) ) {
 		// Load needed class functions for the enhanced League Table.
 		require SAH2H_PLUGIN_DIR . 'includes/class-sah2h-league-table.php';
-	}	
+	}
 }
 
 /**
@@ -121,8 +121,8 @@ function sah2h_table_meta_box( $post ) {
  * @param integer $post_id The post id.
  * @param object  $post The post object.
  */
-function sah2h_table_meta_box_save( $post_id, $post ) {
-	// Check if SportsPress is installed and activated ( function_exists('sp_array_value') ) and also check that the genuine nonce was used
+function sah2h_table_meta_box_save( $post_id, $post ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature of the SportsPress action.
+	// Check if SportsPress is installed and activated ( function_exists('sp_array_value') ) and also check that the genuine nonce was used.
 	if ( function_exists( 'sp_array_value' ) && isset( $_POST['h2h_table_meta_box_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['h2h_table_meta_box_nonce'] ) ), 'h2h_table_meta_box' ) ) {
 		update_post_meta( $post_id, 'sah2h_criteria', sp_array_value( $_POST, 'sah2h_criteria', '' ) );
 	}
@@ -133,7 +133,7 @@ function sah2h_table_meta_box_save( $post_id, $post ) {
  */
 function sah2h_admin_enqueue_assets() {
 	$current_screen = get_current_screen();
-	if ( $current_screen && in_array( $current_screen->id, array( 'sp_column', 'sah2h_criteria' ) ) ) {
+	if ( $current_screen && in_array( $current_screen->id, array( 'sp_column', 'sah2h_criteria' ), true ) ) {
 		wp_enqueue_script( 'sah2h-admin', plugin_dir_url( __FILE__ ) . 'assets/js/sah2h-admin.js', array(), '1.5.0', true );
 		wp_enqueue_style( 'sah2h-admin', plugin_dir_url( __FILE__ ) . 'assets/css/sah2h-admin.css', array(), '1.5.0', 'all' );
 	}
@@ -179,7 +179,12 @@ function sah2h_register_post_type() {
 	);
 }
 
-function sah2h_adding_custom_meta_boxes( $post ) {
+/**
+ * Add the meta boxes of the sorting criteria screen.
+ *
+ * @param WP_Post $post The sorting criterion being edited.
+ */
+function sah2h_adding_custom_meta_boxes( $post ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature of the WordPress action.
 	add_meta_box(
 		'sah2h-regular-order-meta-box',
 		esc_attr__( 'Regular Order', 'advanced-h2h-for-sportspress' ),
@@ -206,17 +211,22 @@ function sah2h_adding_custom_meta_boxes( $post ) {
 	);
 }
 
+/**
+ * Save the sorting criteria.
+ *
+ * @param int $post_id The post id.
+ */
 function sah2h_criteria_save_meta( $post_id ) {
 
-	if ( ! isset( $_POST['sah2h_regular_order_nonce'] ) || ! wp_verify_nonce( $_POST['sah2h_regular_order_nonce'], 'sah2h_save_custom_meta' ) ) {
+	if ( ! isset( $_POST['sah2h_regular_order_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sah2h_regular_order_nonce'] ) ), 'sah2h_save_custom_meta' ) ) {
 		return;
 	}
 
-	if ( ! isset( $_POST['sah2h_tiebreak_order_nonce'] ) || ! wp_verify_nonce( $_POST['sah2h_tiebreak_order_nonce'], 'sah2h_save_custom_meta' ) ) {
+	if ( ! isset( $_POST['sah2h_tiebreak_order_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sah2h_tiebreak_order_nonce'] ) ), 'sah2h_save_custom_meta' ) ) {
 		return;
 	}
 
-	// Check the logged in user has permission to edit this post
+	// Check the logged in user has permission to edit this post.
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
@@ -228,5 +238,4 @@ function sah2h_criteria_save_meta( $post_id ) {
 	if ( isset( $_POST['sah2h_tiebreak_order'] ) ) {
 		update_post_meta( $post_id, 'sah2h_tiebreak_order', sp_array_value( $_POST, 'sah2h_tiebreak_order', array(), 'text' ) );
 	}
-
 }

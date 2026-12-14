@@ -9,8 +9,11 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly
+	exit; // Exit if accessed directly.
 }
+
+// This file is included by sp_get_template() inside a function, so its variables are local, not global.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound, WordPress.WP.GlobalVariablesOverride.Prohibited
 
 $defaults = array(
 	'id'                   => get_the_ID(),
@@ -19,17 +22,17 @@ $defaults = array(
 	'highlight'            => null,
 	'show_full_table_link' => false,
 	'title'                => false,
-	'show_title'           => get_option( 'sportspress_table_show_title', 'yes' ) == 'yes' ? true : false,
-	'show_team_logo'       => get_option( 'sportspress_table_show_logos', 'yes' ) == 'yes' ? true : false,
+	'show_title'           => get_option( 'sportspress_table_show_title', 'yes' ) === 'yes' ? true : false,
+	'show_team_logo'       => get_option( 'sportspress_table_show_logos', 'yes' ) === 'yes' ? true : false,
 	'link_posts'           => null,
-	'responsive'           => get_option( 'sportspress_enable_responsive_tables', 'no' ) == 'yes' ? true : false,
-	'sortable'             => get_option( 'sportspress_enable_sortable_tables', 'yes' ) == 'yes' ? true : false,
-	'scrollable'           => get_option( 'sportspress_enable_scrollable_tables', 'yes' ) == 'yes' ? true : false,
-	'paginated'            => get_option( 'sportspress_table_paginated', 'yes' ) == 'yes' ? true : false,
+	'responsive'           => get_option( 'sportspress_enable_responsive_tables', 'no' ) === 'yes' ? true : false,
+	'sortable'             => get_option( 'sportspress_enable_sortable_tables', 'yes' ) === 'yes' ? true : false,
+	'scrollable'           => get_option( 'sportspress_enable_scrollable_tables', 'yes' ) === 'yes' ? true : false,
+	'paginated'            => get_option( 'sportspress_table_paginated', 'yes' ) === 'yes' ? true : false,
 	'rows'                 => get_option( 'sportspress_table_rows', 10 ),
 );
 
-extract( $defaults, EXTR_SKIP );
+extract( $defaults, EXTR_SKIP ); // phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- Same pattern as the SportsPress template it overrides.
 
 if ( ! isset( $link_posts ) ) {
 	if ( 'player' === sp_get_post_mode( $id ) ) {
@@ -81,7 +84,7 @@ if ( $title ) {
 
 $output .= '<div class="sp-table-wrapper">';
 
-$output .= '<table class="sp-league-table sp-league-table-' . ( $id ) . ' sp-data-table' . ( $sortable ? ' sp-sortable-table' : '' ) . ( $responsive ? ' sp-responsive-table ' . $identifier : '' ) . ( $scrollable ? ' sp-scrollable-table' : '' ) . ( $paginated ? ' sp-paginated-table' : '' ) . '" data-sp-rows="' . $rows . '">' . '<thead>' . '<tr>';
+$output .= '<table class="sp-league-table sp-league-table-' . ( $id ) . ' sp-data-table' . ( $sortable ? ' sp-sortable-table' : '' ) . ( $responsive ? ' sp-responsive-table ' . $identifier : '' ) . ( $scrollable ? ' sp-scrollable-table' : '' ) . ( $paginated ? ' sp-paginated-table' : '' ) . '" data-sp-rows="' . $rows . '"><thead><tr>';
 
 $data = $table->data();
 
@@ -174,7 +177,7 @@ foreach ( $data as $team_id => $row ) :
 	// add their own highlighting (and anything else) via the filters below.
 	$row_classes  = array( 0 === $i % 2 ? 'odd' : 'even' );
 	$cell_classes = array();
-	if ( $highlight == $team_id ) :
+	if ( (string) $highlight === (string) $team_id ) :
 		$row_classes[]  = 'highlighted';
 		$cell_classes[] = 'sp-highlight';
 	endif;
@@ -264,8 +267,8 @@ foreach ( $data as $team_id => $row ) :
 	 */
 	$output .= apply_filters( 'sah2h_league_table_row_html', $row_html, (int) $team_id, $row, $id );
 
-	$i++;
-	$start++;
+	++$i;
+	++$start;
 
 endforeach;
 

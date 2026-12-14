@@ -19,7 +19,9 @@
 class SAH2H_Tiebreak_Criteria {
 
 	/**
-	 * Output the Regular Order metabox
+	 * Output the Regular Order metabox.
+	 *
+	 * @param WP_Post $post The sorting criterion being edited.
 	 */
 	public static function regular_order_output( $post ) {
 		// Add a nonce field for security.
@@ -40,8 +42,8 @@ class SAH2H_Tiebreak_Criteria {
 			usort(
 				$columns,
 				function ( $a, $b ) use ( $sorting_sah2h_column_order ) {
-					$pos_a = array_search( $a->post_name, $sorting_sah2h_column_order );
-					$pos_b = array_search( $b->post_name, $sorting_sah2h_column_order );
+					$pos_a = array_search( $a->post_name, $sorting_sah2h_column_order, true );
+					$pos_b = array_search( $b->post_name, $sorting_sah2h_column_order, true );
 
 					return $pos_a - $pos_b;
 				}
@@ -93,7 +95,7 @@ class SAH2H_Tiebreak_Criteria {
 					</div>
 				</li>
 				<?php
-				$i++;
+				++$i;
 			}
 			?>
 			</ul>
@@ -102,7 +104,9 @@ class SAH2H_Tiebreak_Criteria {
 	}
 
 	/**
-	 * Output the Tiebreak Order metabox
+	 * Output the Tiebreak Order metabox.
+	 *
+	 * @param WP_Post $post The sorting criterion being edited.
 	 */
 	public static function tiebreak_order_output( $post ) {
 		// Add a nonce field for security.
@@ -123,8 +127,8 @@ class SAH2H_Tiebreak_Criteria {
 			usort(
 				$columns,
 				function ( $a, $b ) use ( $sorting_sah2h_column_order ) {
-					$pos_a = array_search( $a->post_name, $sorting_sah2h_column_order );
-					$pos_b = array_search( $b->post_name, $sorting_sah2h_column_order );
+					$pos_a = array_search( $a->post_name, $sorting_sah2h_column_order, true );
+					$pos_b = array_search( $b->post_name, $sorting_sah2h_column_order, true );
 
 					return $pos_a - $pos_b;
 				}
@@ -181,7 +185,7 @@ class SAH2H_Tiebreak_Criteria {
 					</div>
 				</li>
 				<?php
-				$i++;
+				++$i;
 			}
 			?>
 			</ul>
@@ -190,7 +194,9 @@ class SAH2H_Tiebreak_Criteria {
 	}
 
 	/**
-	 * Output the Tiebreak Order metabox
+	 * Output the Sorting Criteria Summary metabox.
+	 *
+	 * @param WP_Post $post The sorting criterion being edited.
 	 */
 	public static function sorting_summary_output( $post ) {
 		$sah2h_column_order   = get_post_meta( $post->ID, 'sah2h_column_order', true );
@@ -217,10 +223,10 @@ class SAH2H_Tiebreak_Criteria {
 			if ( isset( $sorting_criterion['h2h_only'] ) ) {
 				$criterion_name = esc_html__( 'H2H ', 'advanced-h2h-for-sportspress' ) . $criterion_name;
 			}
-			if ( 'DESC' == $sorting_criterion['order'] ) {
+			if ( 'DESC' === $sorting_criterion['order'] ) {
 				$criterion_name .= ' &darr;';
 			}
-			if ( 'ASC' == $sorting_criterion['order'] ) {
+			if ( 'ASC' === $sorting_criterion['order'] ) {
 				$criterion_name .= ' &uarr;';
 			}
 			echo '<li>' . esc_html( $criterion_name ) . '</li>';

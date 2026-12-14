@@ -18,20 +18,33 @@
  */
 class SAH2H_League_Table extends SP_League_Table {
 
-	/** @var array The sort h2h priorities array. */
+	/**
+	 * The sort h2h priorities array.
+	 *
+	 * @var array
+	 */
 	public $h2h_priorities;
 
-	/** @var array Temporary save the full table stats for future h2h use.   */
+	/**
+	 * Temporary save the full table stats for future h2h use.
+	 *
+	 * @var array
+	 */
 	public $temp_merged = array();
 
-	/** @var string The advanced sorting criteria.   */
+	/**
+	 * The advanced sorting criteria.
+	 *
+	 * @var string
+	 */
 	public $h2h_criteria;
 
 	/**
 	 * Returns formatted data
 	 *
 	 * @access public
-	 * @param bool $admin
+	 * @param bool       $admin    Whether to return the data for the admin screen.
+	 * @param array|null $team_ids Teams of a head to head mini table, or null for the main table.
 	 * @return array
 	 */
 	public function data( $admin = false, $team_ids = null ) {
@@ -104,7 +117,7 @@ class SAH2H_League_Table extends SP_League_Table {
 					'numberposts'    => -1,
 					'posts_per_page' => -1,
 					'order'          => 'ASC',
-					'tax_query'      => array(
+					'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- SportsPress keeps leagues and seasons in taxonomies.
 						'relation' => 'AND',
 					),
 					'fields'         => 'ids',
@@ -230,7 +243,7 @@ class SAH2H_League_Table extends SP_League_Table {
 			// Get static stats.
 			$static = get_post_meta( $team_id, 'sp_columns', true );
 
-			if ( 'yes' == get_option( 'sportspress_team_column_editing', 'no' ) && $league_ids && $season_ids ) :
+			if ( 'yes' === get_option( 'sportspress_team_column_editing', 'no' ) && $league_ids && $season_ids ) :
 				// Add static stats to placeholders.
 				foreach ( $league_ids as $league_id ) :
 					foreach ( $season_ids as $season_id ) :
@@ -249,20 +262,22 @@ class SAH2H_League_Table extends SP_League_Table {
 		}
 
 		if ( isset( $this->show_published_events ) ) { // If an attribute was pass through shortcode.
-			if ( '1' == $this->show_published_events ) {
+			if ( '1' === (string) $this->show_published_events ) {
 				$event_status[] = 'publish';
 			} else {
-				if ( ( $status_key = array_search( 'publish', $event_status ) ) !== false ) {
+				$status_key = array_search( 'publish', $event_status, true );
+				if ( false !== $status_key ) {
 					unset( $event_status[ $status_key ] );
 				}
 			}
 		}
 
 		if ( isset( $this->show_future_events ) ) { // If an attribute was pass through shortcode.
-			if ( $this->show_future_events == '1' ) {
+			if ( '1' === (string) $this->show_future_events ) {
 				$event_status[] = 'future';
 			} else {
-				if ( ( $status_key = array_search( 'future', $event_status ) ) !== false ) {
+				$status_key = array_search( 'future', $event_status, true );
+				if ( false !== $status_key ) {
 					unset( $event_status[ $status_key ] );
 				}
 			}
@@ -278,14 +293,14 @@ class SAH2H_League_Table extends SP_League_Table {
 			'posts_per_page' => -1,
 			'orderby'        => 'post_date',
 			'order'          => 'DESC',
-			'meta_query'     => array(
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- SportsPress keeps this data in post meta.
 				array(
 					'key'     => 'sp_format',
-					'value'   => apply_filters( 'sportspress_competitive_event_formats', array( 'league' ) ),
+					'value'   => apply_filters( 'sportspress_competitive_event_formats', array( 'league' ) ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- SportsPress core hook.
 					'compare' => 'IN',
 				),
 			),
-			'tax_query'      => array(
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- SportsPress keeps leagues and seasons in taxonomies.
 				'relation' => 'AND',
 			),
 		);
@@ -306,15 +321,15 @@ class SAH2H_League_Table extends SP_League_Table {
 			);
 		endif;
 
-		if ( $this->date !== 0 ) :
-			if ( $this->date == 'w' ) :
+		if ( 0 !== $this->date ) :
+			if ( 'w' === $this->date ) :
 				$args['year'] = date_i18n( 'Y' );
 				$args['w']    = date_i18n( 'W' );
-			elseif ( $this->date == 'day' ) :
+			elseif ( 'day' === $this->date ) :
 				$args['year']     = date_i18n( 'Y' );
 				$args['day']      = date_i18n( 'j' );
 				$args['monthnum'] = date_i18n( 'n' );
-			elseif ( $this->date == 'range' ) :
+			elseif ( 'range' === $this->date ) :
 				if ( $this->relative ) :
 					add_filter( 'posts_where', array( $this, 'relative' ) );
 				else :
@@ -323,10 +338,10 @@ class SAH2H_League_Table extends SP_League_Table {
 			endif;
 		endif;
 
-		$args = apply_filters( 'sportspress_table_data_event_args', $args );
+		$args = apply_filters( 'sportspress_table_data_event_args', $args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- SportsPress core hook.
 
 		if ( ! $is_main_loop ) :
-			if ( sizeof( $team_ids ) ) :
+			if ( count( $team_ids ) ) :
 				$args['meta_query'][] = array(
 					'key'     => 'sp_team',
 					'value'   => $team_ids,
@@ -343,12 +358,15 @@ class SAH2H_League_Table extends SP_League_Table {
 
 		$e = 0;
 
+		// Team IDs are integers or numeric strings, depending on where they come from.
+		$table_team_ids = array_map( 'intval', $team_ids );
+
 		// Event loop.
 		foreach ( $events as $event ) :
 
 			$teams = (array) get_post_meta( $event->ID, 'sp_team', false );
 			$teams = array_filter( $teams );
-			if ( ! $is_main_loop && sizeof( array_diff( $teams, $team_ids ) ) ) {
+			if ( ! $is_main_loop && count( array_diff( $teams, $team_ids ) ) ) {
 				continue;
 			}
 
@@ -358,23 +376,25 @@ class SAH2H_League_Table extends SP_League_Table {
 				$minutes = (int) get_option( 'sportspress_event_minutes', 90 );
 			}
 
+			$event_team_ids = array_map( 'intval', $teams );
+
 			$i = 0;
 
 			foreach ( $results as $team_id => $team_result ) :
 
-				if ( ! in_array( $team_id, $teams ) ) {
+				if ( ! in_array( (int) $team_id, $event_team_ids, true ) ) {
 					continue;
 				}
 
-				if ( ! in_array( $team_id, $team_ids ) ) {
-					$i++;
+				if ( ! in_array( (int) $team_id, $table_team_ids, true ) ) {
+					++$i;
 					continue;
 				}
 
 				if ( $team_result ) :
 					foreach ( $team_result as $key => $value ) :
 
-						if ( $key == 'outcome' ) :
+						if ( 'outcome' === $key ) :
 
 							if ( ! is_array( $value ) ) :
 								$value = array( $value );
@@ -384,35 +404,35 @@ class SAH2H_League_Table extends SP_League_Table {
 
 								// Increment events played and outcome count.
 								if ( array_key_exists( $team_id, $totals ) && is_array( $totals[ $team_id ] ) && array_key_exists( $outcome, $totals[ $team_id ] ) ) :
-									$totals[ $team_id ]['eventsplayed'] ++;
+									++$totals[ $team_id ]['eventsplayed'];
 									$totals[ $team_id ]['eventminutes'] += $minutes;
-									$totals[ $team_id ][ $outcome ] ++;
+									++$totals[ $team_id ][ $outcome ];
 
 									// Add to home or away stats.
 									if ( 0 === $i ) :
-										$totals[ $team_id ]['eventsplayed_home'] ++;
+										++$totals[ $team_id ]['eventsplayed_home'];
 										$totals[ $team_id ]['eventminutes_home'] += $minutes;
-										$totals[ $team_id ][ $outcome . '_home' ] ++;
+										++$totals[ $team_id ][ $outcome . '_home' ];
 									else :
-										$totals[ $team_id ]['eventsplayed_away'] ++;
+										++$totals[ $team_id ]['eventsplayed_away'];
 										$totals[ $team_id ]['eventminutes_away'] += $minutes;
-										$totals[ $team_id ][ $outcome . '_away' ] ++;
+										++$totals[ $team_id ][ $outcome . '_away' ];
 									endif;
 
 									// Add to venue stats.
 									if ( sp_is_home_venue( $team_id, $event->ID ) ) :
-										$totals[ $team_id ]['eventsplayed_venue'] ++;
+										++$totals[ $team_id ]['eventsplayed_venue'];
 										$totals[ $team_id ]['eventminutes_venue'] += $minutes;
-										$totals[ $team_id ][ $outcome . '_venue' ] ++;
+										++$totals[ $team_id ][ $outcome . '_venue' ];
 									endif;
 								endif;
 
-								if ( $outcome && $outcome != '-1' ) :
+								if ( $outcome && '-1' !== (string) $outcome ) :
 
 									// Add to streak counter.
-									if ( $streaks[ $team_id ]['fire'] && ( $streaks[ $team_id ]['name'] == '' || $streaks[ $team_id ]['name'] == $outcome ) ) :
+									if ( $streaks[ $team_id ]['fire'] && ( '' === $streaks[ $team_id ]['name'] || $streaks[ $team_id ]['name'] === $outcome ) ) :
 										$streaks[ $team_id ]['name'] = $outcome;
-										$streaks[ $team_id ]['count'] ++;
+										++$streaks[ $team_id ]['count'];
 									else :
 										$streaks[ $team_id ]['fire'] = 0;
 									endif;
@@ -425,83 +445,79 @@ class SAH2H_League_Table extends SP_League_Table {
 
 									// Add to last 5 counter if sum is less than 5.
 									if ( array_key_exists( $team_id, $last5s ) && array_key_exists( $outcome, $last5s[ $team_id ] ) && array_sum( $last5s[ $team_id ] ) < 5 ) :
-										$last5s[ $team_id ][ $outcome ] ++;
+										++$last5s[ $team_id ][ $outcome ];
 									endif;
 
 									// Add to last 10 counter if sum is less than 10.
 									if ( array_key_exists( $team_id, $last10s ) && array_key_exists( $outcome, $last10s[ $team_id ] ) && array_sum( $last10s[ $team_id ] ) < 10 ) :
-										$last10s[ $team_id ][ $outcome ] ++;
+										++$last10s[ $team_id ][ $outcome ];
 									endif;
 
 									// Add to home or away record.
 									if ( 0 === $i ) {
 										if ( array_key_exists( $team_id, $homerecords ) && array_key_exists( $outcome, $homerecords[ $team_id ] ) ) {
-											$homerecords[ $team_id ][ $outcome ] ++;
+											++$homerecords[ $team_id ][ $outcome ];
 										}
-									} else {
-										if ( array_key_exists( $team_id, $awayrecords ) && array_key_exists( $outcome, $awayrecords[ $team_id ] ) ) {
-											$awayrecords[ $team_id ][ $outcome ] ++;
-										}
+									} elseif ( array_key_exists( $team_id, $awayrecords ) && array_key_exists( $outcome, $awayrecords[ $team_id ] ) ) {
+										++$awayrecords[ $team_id ][ $outcome ];
 									}
 
 								endif;
 
 							endforeach;
 
-										else :
-											if ( array_key_exists( $team_id, $totals ) && is_array( $totals[ $team_id ] ) && array_key_exists( $key . 'for', $totals[ $team_id ] ) ) :
+						elseif ( array_key_exists( $team_id, $totals ) && is_array( $totals[ $team_id ] ) && array_key_exists( $key . 'for', $totals[ $team_id ] ) ) :
 
-												// Get numeric value.
-												$value = floatval( $value );
+							// Get numeric value.
+							$value = floatval( $value );
 
-												$totals[ $team_id ][ $key . 'for' ]             += $value;
-												$totals[ $team_id ][ $key . 'for' . ( $e + 1 ) ] = $value;
+							$totals[ $team_id ][ $key . 'for' ]             += $value;
+							$totals[ $team_id ][ $key . 'for' . ( $e + 1 ) ] = $value;
 
-												// Add to home or away stats.
-												if ( 0 === $i ) :
-													$totals[ $team_id ][ $key . 'for_home' ] += $value;
-												else :
-													$totals[ $team_id ][ $key . 'for_away' ] += $value;
-												endif;
+							// Add to home or away stats.
+							if ( 0 === $i ) :
+								$totals[ $team_id ][ $key . 'for_home' ] += $value;
+							else :
+								$totals[ $team_id ][ $key . 'for_away' ] += $value;
+							endif;
 
-												// Add to venue stats.
-												if ( sp_is_home_venue( $team_id, $event->ID ) ) :
-													$totals[ $team_id ][ $key . 'for_venue' ] += $value;
-												endif;
+							// Add to venue stats.
+							if ( sp_is_home_venue( $team_id, $event->ID ) ) :
+								$totals[ $team_id ][ $key . 'for_venue' ] += $value;
+							endif;
 
-												foreach ( $results as $other_team_id => $other_result ) :
-													if ( $other_team_id != $team_id && array_key_exists( $key . 'against', $totals[ $team_id ] ) ) :
+							foreach ( $results as $other_team_id => $other_result ) :
+								if ( $other_team_id !== $team_id && array_key_exists( $key . 'against', $totals[ $team_id ] ) ) :
 
-														// Get numeric value of other team's result.
-														$value = floatval( sp_array_value( $other_result, $key, 0 ) );
+									// Get numeric value of other team's result.
+									$value = floatval( sp_array_value( $other_result, $key, 0 ) );
 
-														$totals[ $team_id ][ $key . 'against' ]             += $value;
-														$totals[ $team_id ][ $key . 'against' . ( $e + 1 ) ] = $value;
+									$totals[ $team_id ][ $key . 'against' ]             += $value;
+									$totals[ $team_id ][ $key . 'against' . ( $e + 1 ) ] = $value;
 
-														// Add to home or away stats.
-														if ( 0 === $i ) :
-															$totals[ $team_id ][ $key . 'against_home' ] += $value;
-														else :
-															$totals[ $team_id ][ $key . 'against_away' ] += $value;
-														endif;
+									// Add to home or away stats.
+									if ( 0 === $i ) :
+										$totals[ $team_id ][ $key . 'against_home' ] += $value;
+									else :
+										$totals[ $team_id ][ $key . 'against_away' ] += $value;
+									endif;
 
-														// Add to venue stats.
-														if ( sp_is_home_venue( $team_id, $event->ID ) ) :
-															$totals[ $team_id ][ $key . 'against_venue' ] += $value;
-														endif;
-													endif;
-												endforeach;
-											endif;
-										endif;
+									// Add to venue stats.
+									if ( sp_is_home_venue( $team_id, $event->ID ) ) :
+										$totals[ $team_id ][ $key . 'against_venue' ] += $value;
+									endif;
+								endif;
+							endforeach;
+						endif;
 
-				endforeach;
-endif;
+					endforeach;
+				endif;
 
-				$i++;
+				++$i;
 
 			endforeach;
 
-			$e++;
+			++$e;
 
 		endforeach;
 
@@ -672,26 +688,26 @@ endif;
 			$placeholders[ $team_id ] = array();
 
 			foreach ( $stats as $stat ) :
-				if ( sp_array_value( sp_array_value( $placeholders, $team_id, array() ), $stat->post_name, '' ) == '' ) :
+				if ( sp_array_value( sp_array_value( $placeholders, $team_id, array() ), $stat->post_name, '' ) === '' ) :
 
-					if ( $stat->equation == null ) :
+					if ( null === $stat->equation || '' === $stat->equation ) :
 						$placeholder = sp_array_value( sp_array_value( $adjustments, $team_id, array() ), $stat->post_name, null );
-						if ( $placeholder == null ) :
+						if ( null === $placeholder || '' === $placeholder ) :
 							$placeholder = '-';
 						endif;
 					else :
 						// Solve.
 						$placeholder = sp_solve( $stat->equation, sp_array_value( $totals, $team_id, array() ), $stat->precision, 0, $team_id );
 
-						if ( '$gamesback' == $stat->equation ) {
+						if ( '$gamesback' === $stat->equation ) {
 							$gb_column = $stat->post_name;
 						}
 
-						if ( ! in_array( $stat->equation, apply_filters( 'sportspress_equation_presets', array( '$gamesback', '$streak', '$form', '$last5', '$last10', '$homerecord', '$awayrecord' ) ) ) ) :
+						if ( ! in_array( $stat->equation, apply_filters( 'sportspress_equation_presets', array( '$gamesback', '$streak', '$form', '$last5', '$last10', '$homerecord', '$awayrecord' ) ), true ) ) : // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- SportsPress core hook.
 							// Adjustments.
 							$adjustment = sp_array_value( $adjustments, $team_id, array() );
 
-							if ( 0 != $adjustment ) :
+							if ( 0 !== $adjustment ) :
 								$value        = floatval( sp_array_value( $adjustment, $stat->post_name, 0 ) );
 								$placeholder += $value;
 								$placeholder  = number_format( $placeholder, $stat->precision, '.', '' );
@@ -705,13 +721,14 @@ endif;
 		endforeach;
 
 		// Find win and loss variables for games back.
-		$w = $l = null;
+		$w = null;
+		$l = null;
 		if ( $gb_column ) {
 			$args     = array(
 				'post_type'      => 'sp_outcome',
 				'numberposts'    => 1,
 				'posts_per_page' => 1,
-				'meta_query'     => array(
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- SportsPress keeps this data in post meta.
 					array(
 						'key'   => 'sp_condition',
 						'value' => '>',
@@ -724,7 +741,7 @@ endif;
 				$outcome = reset( $outcomes );
 				if ( is_array( $stats ) ) {
 					foreach ( $stats as $stat ) {
-						if ( '$' . $outcome->post_name == $stat->equation ) {
+						if ( '$' . $outcome->post_name === $stat->equation ) {
 							$w = $stat->post_name;
 						}
 					}
@@ -736,7 +753,7 @@ endif;
 				'post_type'      => 'sp_outcome',
 				'numberposts'    => 1,
 				'posts_per_page' => 1,
-				'meta_query'     => array(
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- SportsPress keeps this data in post meta.
 					array(
 						'key'   => 'sp_condition',
 						'value' => '<',
@@ -749,7 +766,7 @@ endif;
 				$outcome = reset( $outcomes );
 				if ( is_array( $stats ) ) {
 					foreach ( $stats as $stat ) {
-						if ( '$' . $outcome->post_name == $stat->equation ) {
+						if ( '$' . $outcome->post_name === $stat->equation ) {
 							$l = $stat->post_name;
 						}
 					}
@@ -770,7 +787,7 @@ endif;
 			foreach ( $team_data as $key => $value ) :
 
 				// Use static data if key exists and value is not empty, else use placeholder.
-				if ( array_key_exists( $team_id, $tempdata ) && array_key_exists( $key, $tempdata[ $team_id ] ) && $tempdata[ $team_id ][ $key ] != '' ) :
+				if ( array_key_exists( $team_id, $tempdata ) && array_key_exists( $key, $tempdata[ $team_id ] ) && '' !== (string) $tempdata[ $team_id ][ $key ] ) :
 					$value = $tempdata[ $team_id ][ $key ];
 				endif;
 
@@ -884,8 +901,8 @@ endif;
 	/**
 	 * Sort the table by h2h priorities.
 	 *
-	 * @param array $a
-	 * @param array $b
+	 * @param array $a Row data of the first team.
+	 * @param array $b Row data of the second team.
 	 * @return int
 	 */
 	public function h2h_sort( $a, $b ) {
@@ -913,5 +930,4 @@ endif;
 		// Default sort by alphabetical.
 		return strcmp( sp_array_value( $a, 'name', '' ), sp_array_value( $b, 'name', '' ) );
 	}
-
 }
