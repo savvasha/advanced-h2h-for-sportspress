@@ -3,7 +3,7 @@ Contributors: savvasha
 Tags: table, h2h, head to head, sorting, sort
 Requires at least: 5.3
 Tested up to: 7.2
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -144,6 +144,13 @@ Catch-all filter on the complete table markup before it is echoed.
 5.  Selection of Sorting Criterion at your League Table Edit Page.
 
 == Changelog ==
+
+= 2.2.1 =
+
+* FIX: A league table limited to a number of teams is centered around the highlighted team again. Previously it always showed the top teams, even when the highlighted team was further down.
+* FIX: League tables that use a deleted Sorting Criterion now fall back to the default SportsPress criteria. Previously all teams were listed alphabetically in position 0 and PHP warnings were logged.
+* DEV: Codebase brought in line with the WordPress Coding Standards.
+* Tested up to WordPress 7.2.
 
 = 2.2.0 =
 

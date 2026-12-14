@@ -48,6 +48,19 @@ class SAH2H_League_Table extends SP_League_Table {
 	 * @return array
 	 */
 	public function data( $admin = false, $team_ids = null ) {
+		$sah2h_criterion = get_page_by_path( (string) $this->h2h_criteria, OBJECT, 'sah2h_criteria' );
+		$column_order    = $sah2h_criterion ? get_post_meta( $sah2h_criterion->ID, 'sah2h_column_order', true ) : null;
+
+		// The criterion was deleted or never saved: use the default SportsPress sorting.
+		if ( ! is_array( $column_order ) ) {
+			return parent::data( $admin, $team_ids );
+		}
+
+		$tiebreak_order = get_post_meta( $sah2h_criterion->ID, 'sah2h_tiebreak_order', true );
+		if ( ! is_array( $tiebreak_order ) ) {
+			$tiebreak_order = array();
+		}
+
 		$league_ids         = sp_get_the_term_ids( $this->ID, 'sp_league' );
 		$season_ids         = sp_get_the_term_ids( $this->ID, 'sp_season' );
 		$table_stats        = (array) get_post_meta( $this->ID, 'sp_teams', true );
@@ -644,19 +657,16 @@ class SAH2H_League_Table extends SP_League_Table {
 		$stats = get_posts( $args );
 
 		$columns              = array();
-		$sah2h_criterion      = get_page_by_path( $this->h2h_criteria, OBJECT, 'sah2h_criteria' );
 		$this->priorities     = array();
-		$temp_priorites       = get_post_meta( $sah2h_criterion->ID, 'sah2h_column_order', true );
 		$this->h2h_priorities = array();
-		$temp_h2h_priorites   = get_post_meta( $sah2h_criterion->ID, 'sah2h_tiebreak_order', true );
 
-		foreach ( $temp_priorites as $temp_priority ) {
+		foreach ( $column_order as $temp_priority ) {
 			if ( isset( $temp_priority['order'] ) ) {
 				$this->priorities[] = $temp_priority;
 			}
 		}
 
-		foreach ( $temp_h2h_priorites as $temp_h2h_priority ) {
+		foreach ( $tiebreak_order as $temp_h2h_priority ) {
 			if ( isset( $temp_h2h_priority['order'] ) ) {
 				$this->h2h_priorities[] = $temp_h2h_priority;
 			}

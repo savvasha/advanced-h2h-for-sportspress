@@ -125,7 +125,7 @@ if ( intval( $number ) > 0 ) :
 		$size = count( $data );
 
 		// Position of highlighted team in the table.
-		$key = array_search( $highlight, array_keys( $data ), true );
+		$key = array_search( (int) $highlight, array_keys( $data ), true );
 
 		// Get starting position.
 		$start = $key - ceil( $limit / 2 ) + 1;
